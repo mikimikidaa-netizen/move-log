@@ -1,679 +1,256 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<title>MOVE LOG</title>
-
-<!-- PWA -->
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1B1B18">
-<meta name="mobile-web-app-capable" content="yes">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="MOVE LOG">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png" sizes="192x192">
-<link rel="icon" href="icon-512.png" sizes="512x512">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-title" content="DS Countdown">
+<meta name="theme-color" content="#0b1b3a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>DisneySea Countdown</title>
 <style>
-:root{
-  --bg:#FAFAF8; --card:#FFFFFF; --ink:#1B1B18; --sub:#78766E;
-  --line:#E7E5DF; --accent:#3F5D50; --accent-soft:#E7EEE9;
-  --danger:none;
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#15150F; --card:#1E1E17; --ink:#F2F1EA; --sub:#9C9A90;
-    --line:#33322A; --accent:#7FA893; --accent-soft:#243128;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#15150F; --card:#1E1E17; --ink:#F2F1EA; --sub:#9C9A90;
-  --line:#33322A; --accent:#7FA893; --accent-soft:#243128;
-}
-html{scroll-padding-top:env(safe-area-inset-top,0px); height:100%;}
-*{box-sizing:border-box;}
-body{
-  margin:0; height:100%; background:var(--bg); color:var(--ink);
-  font-family:"Zen Kaku Gothic New", system-ui, sans-serif;
-  -webkit-font-smoothing:antialiased;
-}
-#app{max-width:480px; margin:0 auto; min-height:100%; display:flex; flex-direction:column;}
-header.top{
-  padding:18px 20px 10px; position:sticky; top:0; background:var(--bg); z-index:5;
-  padding-top:calc(18px + env(safe-area-inset-top,0px));
-}
-header.top .word{font-size:13px; letter-spacing:.08em; color:var(--sub);}
-header.top h1{font-size:22px; margin:2px 0 0; font-weight:900;}
-main{flex:1; padding:4px 20px 100px;}
-section.screen{display:none;}
-section.screen.active{display:block; animation:fade .25s ease;}
-@keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
-
-.card{
-  background:var(--card); border:1px solid var(--line); border-radius:18px;
-  padding:18px; margin-bottom:14px;
-}
-.card h2{font-size:14px; margin:0 0 10px; color:var(--sub); font-weight:500;}
-.row{display:flex; gap:8px; flex-wrap:wrap;}
-.chip{
-  flex:1; min-width:64px; text-align:center; padding:12px 6px; border-radius:14px;
-  border:1px solid var(--line); background:var(--bg); font-size:13px; cursor:pointer;
-  transition:background .15s, border-color .15s;
-}
-.chip.selected{background:var(--accent-soft); border-color:var(--accent); font-weight:700;}
-.chip .emoji{font-size:22px; display:block; margin-bottom:4px;}
-
-.reco-text{font-size:17px; line-height:1.6; margin:6px 0 14px;}
-.btn-main{
-  display:block; width:100%; text-align:center; padding:16px; border-radius:16px;
-  background:var(--ink); color:var(--bg); font-size:16px; font-weight:700; border:none;
-  cursor:pointer;
-}
-:root[data-theme="dark"] .btn-main, @media (prefers-color-scheme: dark){ }
-.btn-main.secondary{background:var(--card); color:var(--ink); border:1px solid var(--line);}
-.btn-ghost{background:none; border:1px solid var(--line); color:var(--ink); padding:10px 14px; border-radius:12px; font-size:13px; cursor:pointer;}
-
-.dots{display:flex; gap:6px; margin:8px 0;}
-.dot{width:16px; height:16px; border-radius:50%; background:var(--line);}
-.dot.on{background:var(--accent);}
-.week-caption{font-size:13px; color:var(--sub);}
-.oneliner{font-size:14px; margin-top:10px; color:var(--sub);}
-
-nav.tabbar{
-  position:fixed; bottom:0; left:0; right:0; background:var(--card); border-top:1px solid var(--line);
-  display:flex; max-width:480px; margin:0 auto; padding-bottom:env(safe-area-inset-bottom,0px);
-}
-nav.tabbar button{
-  flex:1; background:none; border:none; padding:12px 4px 10px; font-size:11px; color:var(--sub);
-  display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer;
-}
-nav.tabbar button .ic{font-size:20px;}
-nav.tabbar button.active{color:var(--ink); font-weight:700;}
-
-.fab{
-  position:fixed; right:20px; bottom:86px; width:56px; height:56px; border-radius:50%;
-  background:var(--accent); color:#fff; border:none; font-size:26px; display:flex; align-items:center; justify-content:center;
-  box-shadow:0 6px 16px rgba(0,0,0,.18); cursor:pointer; max-width:480px;
-}
-
-.overlay{
-  position:fixed; inset:0; background:rgba(0,0,0,.4); display:none; align-items:flex-end; justify-content:center; z-index:50;
-}
-.overlay.active{display:flex;}
-.sheet{
-  background:var(--bg); width:100%; max-width:480px; border-radius:22px 22px 0 0; padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px));
-  max-height:88vh; overflow-y:auto;
-}
-.sheet h3{margin:0 0 14px; font-size:18px;}
-.field{margin-bottom:14px;}
-.field label{font-size:12px; color:var(--sub); display:block; margin-bottom:6px;}
-.field input, .field select, .field textarea{
-  width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:15px; font-family:inherit;
-}
-.field textarea{resize:vertical; min-height:56px;}
-.close-x{position:absolute; top:16px; right:20px; background:none; border:none; font-size:20px; color:var(--sub); cursor:pointer;}
-.sheet{position:relative;}
-
-.calendar-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px;}
-.calendar-grid .dow{font-size:11px; color:var(--sub); text-align:center; padding-bottom:4px;}
-.cal-cell{
-  aspect-ratio:1; border-radius:10px; background:var(--bg); border:1px solid var(--line);
-  display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:11px; gap:2px; position:relative;
-}
-.cal-cell.today{border-color:var(--accent); border-width:2px;}
-.cal-cell .num{color:var(--sub); font-size:10px;}
-.cal-cell .ic{font-size:15px;}
-.month-nav{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
-.month-nav button{background:none; border:none; font-size:18px; color:var(--ink); cursor:pointer;}
-
-.stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
-.stat{background:var(--bg); border-radius:14px; padding:12px; border:1px solid var(--line);}
-.stat .num{font-size:22px; font-weight:900;}
-.stat .lbl{font-size:11px; color:var(--sub);}
-
-.bars{display:flex; align-items:flex-end; gap:6px; height:100px; margin-top:8px;}
-.bars .bar-wrap{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;}
-.bars .bar{width:100%; background:var(--accent); border-radius:6px 6px 2px 2px; min-height:2px;}
-.bars .bar-lbl{font-size:10px; color:var(--sub); margin-top:4px;}
-
-.badge-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
-.badge{text-align:center; padding:10px 4px; border-radius:14px; background:var(--bg); border:1px solid var(--line); font-size:11px;}
-.badge.locked{opacity:.35;}
-.badge .ic{font-size:22px; display:block; margin-bottom:4px;}
-
-.switch{display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--line);}
-.switch:last-child{border-bottom:none;}
-.toggle{width:44px; height:26px; background:var(--line); border-radius:20px; position:relative; cursor:pointer; flex-shrink:0;}
-.toggle.on{background:var(--accent);}
-.toggle .knob{position:absolute; top:2px; left:2px; width:22px; height:22px; background:#fff; border-radius:50%; transition:transform .15s;}
-.toggle.on .knob{transform:translateX(18px);}
-
-.suggestion{
-  border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:10px; background:var(--bg);
-  display:flex; align-items:center; gap:10px;
-}
-.suggestion .rank{width:26px; height:26px; border-radius:50%; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0;}
-.suggestion .txt{font-size:14px; flex:1;}
-.small-btn{padding:8px 12px; border-radius:10px; background:var(--ink); color:var(--bg); border:none; font-size:12px; white-space:nowrap; cursor:pointer;}
-
-.progress-line{height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin-top:6px;}
-.progress-line .fill{height:100%; background:var(--accent);}
+:root{--bg:#0b1b3a;--bg2:#12284f;--card:#fff;--ink:#14233f;--sub:#5d6b85;--line:#e3e8f1;--blue:#2c5fa8;--gold:#c9a45c;--gold2:#f3e6c4;--pale:#eef3fa}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg)}
+body{font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;color:var(--ink);font-size:16px;line-height:1.6;padding-top:env(safe-area-inset-top)}
+main{background:var(--pale);min-height:100vh;padding:16px 16px calc(96px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.hero{background:linear-gradient(160deg,var(--bg),var(--bg2));color:#fff;margin:-16px -16px 16px;padding:28px 20px 24px;border-radius:0 0 28px 28px}
+.eyebrow{color:var(--gold);letter-spacing:.2em;font-size:12px;font-weight:600}
+h1{margin:4px 0 2px;font-size:30px;font-weight:700;letter-spacing:.02em}
+.date{font-size:20px;color:var(--gold2);letter-spacing:.08em}
+.hours{font-size:14px;opacity:.85;margin-top:2px}
+.pair{display:inline-block;margin-top:12px;border:1px solid var(--gold);color:var(--gold2);padding:4px 14px;border-radius:99px;font-size:13px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(11,27,58,.07)}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:14px;margin:0 0 8px;color:var(--blue);letter-spacing:.06em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font-size:44px;font-weight:700;line-height:1.1;color:var(--bg)}
+.big small{font-size:16px;margin-left:4px;color:var(--sub);font-weight:500}
+.lab{font-size:13px;color:var(--sub)}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--gold));width:0;transition:width .3s}
+.next{background:var(--gold2);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:10px}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;min-height:48px}
+.chk:first-of-type{border-top:0}
+.box{flex:none;width:26px;height:26px;border:2px solid #aab6cc;border-radius:8px;margin-top:1px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px}
+.chk.on .box{background:var(--blue);border-color:var(--blue)}
+.chk.on span:last-child{color:var(--sub);text-decoration:line-through}
+.pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;background:var(--bg);color:var(--gold2);margin-right:6px}
+.pill.g1{background:#8b2f3c}.pill.g2{background:#2c5fa8}.pill.g3{background:#2f7a5f}
+.btn{appearance:none;border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:600;background:var(--bg);color:#fff;min-height:46px;font-family:inherit}
+.btn.line{background:#fff;color:var(--bg);border:1.5px solid var(--bg)}
+.btn.gold{background:var(--gold);color:var(--bg)}
+.btn.sm{padding:8px 12px;font-size:14px;min-height:38px}
+.btn.on{background:var(--gold);color:var(--bg)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+details{border-top:1px solid var(--line);padding:10px 0}
+details:first-of-type{border-top:0}
+summary{font-weight:600;cursor:pointer;min-height:36px;list-style:none;display:flex;justify-content:space-between}
+summary::after{content:"＋";color:var(--gold)}
+details[open] summary::after{content:"－"}
+details p{margin:6px 0 2px;color:#33425e;font-size:15px}
+input[type=number],input[type=text]{width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-family:inherit}
+.brow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.brow label{flex:0 0 84px;font-weight:600}
+.brow input{text-align:right}
+.tot{display:flex;justify-content:space-between;padding:8px 0;font-size:17px}
+.over{color:#b3283c;font-weight:700}
+.tl{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:flex-start}
+.tl:first-of-type{border-top:0}
+.tm{flex:0 0 66px;font-weight:700;color:var(--blue);font-size:15px}
+.tx{flex:1}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(11,27,58,.97);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;background:none;border:0;color:#94a3c0;font-size:11px;padding:6px 0;min-height:52px;font-family:inherit}
+nav button b{display:block;font-size:20px;font-weight:400}
+nav button.on{color:var(--gold)}
+.sheet{position:fixed;inset:0;background:rgba(5,12,30,.6);display:none;align-items:flex-end;z-index:10}
+.sheet.show{display:flex}
+.sheet>div{background:#fff;width:100%;max-width:640px;margin:0 auto;border-radius:22px 22px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet input{margin-bottom:10px}
+.sec{display:none}.sec.on{display:block}
+.note{font-size:13px;color:var(--sub)}
 </style>
 </head>
 <body>
-<div id="app">
-  <header class="top">
-    <div class="word">MOVE LOG</div>
-    <h1 id="pageTitle">今日</h1>
-  </header>
-
-  <main>
-    <!-- HOME -->
-    <section class="screen active" id="screen-home">
-      <div class="card">
-        <h2>今日のコンディション</h2>
-        <div class="row" id="conditionChips"></div>
-      </div>
-
-      <div class="card">
-        <h2>今日のおすすめ</h2>
-        <p class="reco-text" id="recoText">コンディションを選ぶと、おすすめが出てきます。</p>
-        <button class="btn-main" onclick="openTodayFlow()">今日どうする？</button>
-      </div>
-
-      <div class="card">
-        <h2>今週の活動</h2>
-        <div class="dots" id="weekDots"></div>
-        <div class="week-caption" id="weekCaption">-</div>
-        <div class="oneliner" id="oneLiner"></div>
-      </div>
-    </section>
-
-    <!-- CALENDAR -->
-    <section class="screen" id="screen-calendar">
-      <div class="card">
-        <div class="month-nav">
-          <button onclick="changeMonth(-1)">‹</button>
-          <div id="monthLabel" style="font-weight:700;"></div>
-          <button onclick="changeMonth(1)">›</button>
-        </div>
-        <div class="calendar-grid" id="calGrid"></div>
-      </div>
-      <div class="card">
-        <h2>この月の活動</h2>
-        <div class="stat-grid">
-          <div class="stat"><div class="num" id="monthDays">0</div><div class="lbl">活動日数</div></div>
-          <div class="stat"><div class="num" id="monthBest">0日</div><div class="lbl">最長継続</div></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- REPORT -->
-    <section class="screen" id="screen-report">
-      <div class="card">
-        <h2>今週の記録</h2>
-        <div class="stat-grid">
-          <div class="stat"><div class="num" id="repDays">0</div><div class="lbl">活動日</div></div>
-          <div class="stat"><div class="num" id="repMinutes">0分</div><div class="lbl">総運動時間</div></div>
-          <div class="stat"><div class="num" id="repRun">0</div><div class="lbl">ランニング</div></div>
-          <div class="stat"><div class="num" id="repWalk">0</div><div class="lbl">ウォーキング</div></div>
-        </div>
-        <p class="oneliner" id="repCompare"></p>
-      </div>
-      <div class="card">
-        <h2>週ごとの運動時間</h2>
-        <div class="bars" id="weekBars"></div>
-      </div>
-      <div class="card">
-        <h2>バッジ</h2>
-        <div class="badge-grid" id="badgeGrid"></div>
-      </div>
-    </section>
-
-    <!-- SETTINGS -->
-    <section class="screen" id="screen-settings">
-      <div class="card">
-        <h2>目標</h2>
-        <div class="field"><label>週に何回身体を動かしたい？</label><input type="number" id="goalFreq" min="1" max="7"></div>
-        <div class="field"><label>1回あたりの目安時間（分）</label><input type="number" id="goalDuration"></div>
-        <button class="btn-main secondary" onclick="saveGoals()">保存</button>
-      </div>
-      <div class="card">
-        <div class="switch">
-          <div>通知<div class="oneliner">「今日は少し動かしてみる？」など</div></div>
-          <div class="toggle" id="notifyToggle" onclick="toggleNotify()"><div class="knob"></div></div>
-        </div>
-      </div>
-      <div class="card">
-        <h2>体重・体調の記録（任意）</h2>
-        <div class="field"><label>体重 (kg)</label><input type="number" step="0.1" id="weightInput"></div>
-        <button class="btn-main secondary" onclick="saveWeight()">記録する</button>
-        <div class="bars" id="weightBars" style="margin-top:16px;"></div>
-      </div>
-    </section>
-  </main>
-
-  <button class="fab" onclick="openRecord()">＋</button>
-
-  <nav class="tabbar">
-    <button class="active" onclick="showTab('home')"><span class="ic">🏠</span>ホーム</button>
-    <button onclick="showTab('calendar')"><span class="ic">📅</span>カレンダー</button>
-    <button onclick="showTab('report')"><span class="ic">📊</span>レポート</button>
-    <button onclick="showTab('settings')"><span class="ic">⚙️</span>設定</button>
-  </nav>
+<main>
+<div class="hero">
+  <div class="eyebrow">TOKYO DISNEYSEA</div>
+  <h1>DisneySea Countdown</h1>
+  <div class="date">2026.12.12 SAT</div>
+  <div class="hours">開園予定 9:00 ／ 閉園予定 21:00</div>
+  <div class="pair">Two of us ・ 2人で行くディズニーシー</div>
 </div>
 
-<!-- RECORD SHEET -->
-<div class="overlay" id="recordOverlay">
-  <div class="sheet">
-    <button class="close-x" onclick="closeOverlay('recordOverlay')">×</button>
-    <h3>運動を記録する</h3>
-    <div class="row" id="typeChips" style="margin-bottom:16px;"></div>
-    <div id="recordFields"></div>
-    <button class="btn-main" onclick="saveLog()">保存する</button>
+<section class="sec on" id="t0">
+  <div class="grid">
+    <div class="card"><div class="lab">当日まで</div><div class="big" id="days">-</div></div>
+    <div class="card"><div class="lab">準備の進捗</div><div class="big"><span id="pct">0</span><small>%</small></div></div>
   </div>
-</div>
-
-<!-- TODAY FLOW SHEET -->
-<div class="overlay" id="todayOverlay">
-  <div class="sheet">
-    <button class="close-x" onclick="closeOverlay('todayOverlay')">×</button>
-    <h3>今日どうする？</h3>
-    <div id="todayStep1">
-      <div class="field"><label>使える時間</label>
-        <div class="row" id="timeChips"></div>
-      </div>
-      <div class="field"><label>場所</label>
-        <div class="row" id="placeChips"></div>
-      </div>
-      <div class="field"><label>誰と</label>
-        <div class="row" id="companionChips2"></div>
-      </div>
-      <button class="btn-main" onclick="showSuggestions()">おすすめを見る</button>
-    </div>
-    <div id="todayStep2" style="display:none;"></div>
+  <div class="card">
+    <div class="row sp"><h2 style="margin:0">準備の進み具合</h2><span class="lab" id="cnt"></span></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="next" id="next"></div>
   </div>
-</div>
+  <div class="card">
+    <h2>乗りたいアトラクション</h2>
+    <div id="homeRides" class="lab"></div>
+  </div>
+  <div class="card">
+    <h2>予算ひとめで</h2>
+    <div class="tot"><span>使う予定</span><b id="hTot">0円</b></div>
+    <div class="tot"><span>残り（上限10,000円）</span><b id="hRem">10,000円</b></div>
+  </div>
+  <div class="card note">iPhoneのSafariで共有ボタン →「ホーム画面に追加」で、アプリのように使えます。入力内容はこの端末に保存されます。</div>
+</section>
+
+<section class="sec" id="t1"><div id="checks"></div>
+  <div class="card"><button class="btn line sm" onclick="resetChecks()">チェックをすべて外す</button></div>
+</section>
+
+<section class="sec" id="t2">
+  <div class="row sp" style="margin-bottom:12px">
+    <h2 style="margin:0">アトラクション候補</h2>
+    <button class="btn line sm" id="fbtn" onclick="toggleF()">選んだものだけ</button>
+  </div>
+  <div id="rides"></div>
+</section>
+
+<section class="sec" id="t3"><div class="card"><h2>プチ情報・豆知識</h2><div id="tips"></div></div>
+  <div class="card note">料金・販売方法・運営内容は日によって変わります。最新情報は必ず公式アプリ・公式サイトで確認してください。</div></section>
+
+<section class="sec" id="t4">
+  <div class="card">
+    <h2>当日の予算</h2>
+    <div id="budget"></div>
+    <div class="tot" style="border-top:1px solid var(--line)"><span>合計</span><b id="bTot">0円</b></div>
+    <div class="tot"><span>残り（上限10,000円）</span><b id="bRem">10,000円</b></div>
+    <div class="bar"><i id="bBar"></i></div>
+    <p class="note" id="bMsg" style="margin:8px 0 0">2人分の追加予算の目安は5,000〜10,000円です。</p>
+  </div>
+  <div class="card">
+    <div class="row sp"><h2 style="margin:0">当日のスケジュール</h2><button class="btn gold sm" onclick="openS(-1)">＋ 追加</button></div>
+    <p class="note" style="margin:4px 0 6px">仮の予定です。自由に編集できます。</p>
+    <div id="sched"></div>
+    <button class="btn line sm" style="margin-top:10px" onclick="resetS()">初期の予定に戻す</button>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button class="on" onclick="tab(0)"><b>⌂</b>ホーム</button>
+  <button onclick="tab(1)"><b>✓</b>準備</button>
+  <button onclick="tab(2)"><b>★</b>乗り物</button>
+  <button onclick="tab(3)"><b>i</b>豆知識</button>
+  <button onclick="tab(4)"><b>¥</b>当日</button>
+</nav>
+
+<div class="sheet" id="sheet"><div>
+  <h2 id="sTitle">予定を追加</h2>
+  <input type="text" id="sTime" placeholder="時間（例：10:30 / 午前）">
+  <input type="text" id="sText" placeholder="内容（例：ソアリンに乗る）">
+  <div class="row">
+    <button class="btn" onclick="saveS()">保存</button>
+    <button class="btn line" onclick="closeS()">キャンセル</button>
+    <button class="btn line" id="sDel" onclick="delS()" style="margin-left:auto">削除</button>
+  </div>
+</div></div>
 
 <script>
-/* ---------- storage ---------- */
-const LS = {
-  get(k, fallback){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; } },
-  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
-};
-let profile = LS.get('ml_profile', { goalFreq:4, goalDuration:20, notify:true });
-let conditions = LS.get('ml_conditions', {}); // date -> condition
-let logs = LS.get('ml_logs', []); // {id,date,type,duration,distance,partner,menu,memo}
-let weights = LS.get('ml_weights', []); // {date,weight}
-
-function todayStr(d=new Date()){ return d.toISOString().slice(0,10); }
-function saveAll(){ LS.set('ml_profile',profile); LS.set('ml_conditions',conditions); LS.set('ml_logs',logs); LS.set('ml_weights',weights); }
-
-/* ---------- condition & home reco ---------- */
-const CONDITIONS = [
-  {key:'genki', emoji:'😄', label:'元気'},
-  {key:'normal', emoji:'🙂', label:'普通'},
-  {key:'tired', emoji:'😮‍💨', label:'少し疲れた'},
-  {key:'vtired', emoji:'😴', label:'かなり疲れた'}
-];
-const HOME_RECO = {
-  genki:'今日はランニング2km、またはウォーキング45〜60分くらい動けそうです。',
-  normal:'今日は30分くらい歩いてみるのがおすすめです。',
-  tired:'今日は15〜30分の軽いウォーキングかストレッチでOKです。',
-  vtired:'今日は休養か、軽いストレッチだけでも十分です。'
-};
-
-function renderConditionChips(){
-  const wrap = document.getElementById('conditionChips');
-  wrap.innerHTML='';
-  const sel = conditions[todayStr()];
-  CONDITIONS.forEach(c=>{
-    const el = document.createElement('div');
-    el.className = 'chip' + (sel===c.key ? ' selected':'');
-    el.innerHTML = `<span class="emoji">${c.emoji}</span>${c.label}`;
-    el.onclick = ()=>{ conditions[todayStr()] = c.key; saveAll(); renderConditionChips(); renderReco(); };
-    wrap.appendChild(el);
-  });
+const EVENT=new Date(2026,11,12);
+const G=[
+["まずやること",["2人分のチケットを購入する","2人とも公式アプリをインストールする","MyDisneyアカウントにログインする","チケットがアプリに表示されるか確認する","2人でアプリのグループ作成・共有方法を確認する","当日の交通手段を決める","集合時間を決める"]],
+["事前準備",["乗りたいアトラクションを決める","DPA（ディズニー・プレミアアクセス）を使うか決める","追加予算を決める（2人で5,000〜10,000円）","食べたいものを調べる","ショー・パレードの予定を確認する","当日の服装を決める","防寒対策を準備する"]],
+["前日まで",["アプリで休止施設・運営情報を確認する","モバイルバッテリーを充電する","スマホの容量・充電を確認する","荷物を準備する","チケットを再確認する","当日の出発時間を確認する"]],
+["当日",["チケットを表示できる状態にする","開園前に到着する","入園後に待ち時間を確認する","必要に応じてDPAを購入する","お土産を買う","夜の景色・ショーを楽しむ"]]];
+const R=[
+["タワー・オブ・テラー","絶叫系","g1","ホテルハイタワーを舞台にした、急降下するホラー系ライド。","物語の世界観が濃く、落下の迫力はパーク随一。2人で悲鳴を上げたい人向け。"],
+["センター・オブ・ジ・アース","絶叫系","g1","火山の内部を探検し、最後は地底から一気に飛び出す高速ライド。","終盤の加速が爽快。冒険の雰囲気も楽しめる王道の人気アトラクション。"],
+["レイジングスピリッツ","絶叫系","g1","遺跡を駆け抜けるコースターで、360度の宙返りループがある。","短いながら密度が高く、スピード感が魅力。繰り返し乗りたくなる。"],
+["トイ・ストーリー・マニア！","ゲーム系","g2","3Dメガネでシューティングゲームに挑戦する、対戦型アトラクション。","2人でスコアを競えるのが楽しい。待ち時間は長めなので朝一かDPAも検討。"],
+["インディ・ジョーンズ・アドベンチャー","冒険系","g3","古代遺跡の中をジープで進む、スリルのあるアドベンチャー。","揺れと仕掛けの連続で、映画の主人公になった気分に。"],
+["ピーターパンのネバーランドアドベンチャー","冒険系","g3","ファンタジースプリングスにある、空を飛ぶ海賊船で冒険へ出るアトラクション。","景色や演出が美しく、物語を体験する感覚が強い。混雑しやすいので要確認。"],
+["ソアリン","冒険系","g3","世界の名所の上空を飛ぶ、大型スクリーンのフライトシミュレーター。","風や香りの演出で本当に飛んでいるよう。景色を楽しみたいときに最適。"],
+["アナとエルサのフローズンジャーニー","冒険系","g3","映画の世界を、ボートに乗って巡るファンタジースプリングスのライド。","歌と演出が魅力。冬のディズニーシーの雰囲気にもよく合う。"]];
+const T=[
+["DPAとは？","「ディズニー・プレミアアクセス」の略。有料で、対象アトラクションに待ち時間を短縮して乗れる仕組みです。人気施設を優先して乗りたい日に役立ちます。"],
+["DPAはいつ・どこで買う？","基本は公式アプリから購入します。入園後に購入するタイプが中心で、当日の販売状況は日によって変わります。人気の枠は早く埋まりやすいので、入園したらすぐ確認すると安心です。"],
+["入園後に公式アプリで確認すること","①アトラクションの待ち時間 ②休止・運営情報 ③DPAの販売状況 ④ショーの抽選・エントリー ⑤モバイルオーダーの対応店舗 を、まず一通りチェックしましょう。"],
+["モバイルオーダーとは？","アプリから事前に注文・支払いをして、指定時間にお店で受け取れるサービスです。昼食時の行列を避けたいときに便利です。"],
+["待ち時間の確認方法","公式アプリのホームやマップで、各アトラクションの待ち時間をリアルタイムで見られます。移動のたびに確認すると効率よく回れます。"],
+["ショーの抽選・エントリー受付","一部のショーは、アプリでの抽選やエントリー受付があります。受付時間は決まっているので、入園後すぐにアプリで確認しておきましょう。"],
+["ロッカーの場所・使い方","パーク内の入口付近やエリアごとに設置されています。場所はアプリのマップで確認でき、荷物が重い日は午前中のうちに預けると身軽に動けます。空き状況は当日変わります。"],
+["冬の防寒対策","夜はとくに冷え込みます。ヒートテックなどのインナー、手袋、マフラー、ニット帽、貼るカイロが便利です。海風が強いので、風を通しにくいアウターがおすすめ。"],
+["スマホの充電対策","アプリを使い続けるので、バッテリーの減りが早くなります。モバイルバッテリーと短めのケーブルを必ず持ち、2人で別々に用意しておくと安心です。寒さで消耗しやすいので、使わない間はポケットの中で保温を。"],
+["混雑時に効率よく回るコツ","人気の絶叫系は開園直後か夜に狙うと比較的スムーズです。昼は待ち時間が長くなりやすいので、食事・休憩やショーに充てると効率的。移動前にアプリで待ち時間を見る習慣をつけましょう。"]];
+const SD=[["開園前","到着・入園待ち"],["9:00","入園・アプリ確認"],["午前","人気アトラクション優先"],["昼","昼食・休憩"],["午後","ゲーム系・冒険系アトラクション"],["夕方","写真・食べ歩き・休憩"],["夜","ショー・夜景"],["21:00","閉園"]];
+const BC=["DPA","食べ歩き","飲み物","お土産","その他"];
+const K="dsCountdown_v1";
+let S={c:{},r:{},b:{},s:SD.map(a=>({t:a[0],x:a[1]})),f:0};
+try{const d=JSON.parse(localStorage.getItem(K));if(d)S=Object.assign(S,d)}catch(e){}
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const yen=n=>n.toLocaleString("ja-JP")+"円";
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function tab(n){document.querySelectorAll(".sec").forEach((e,i)=>e.classList.toggle("on",i==n));document.querySelectorAll("nav button").forEach((e,i)=>e.classList.toggle("on",i==n));window.scrollTo(0,0)}
+function stats(){
+  const now=new Date(),t=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const d=Math.round((EVENT-t)/864e5);
+  $("days").innerHTML=d>0?d+"<small>日</small>":d==0?"<small style='font-size:26px;color:#c9a45c'>今日！</small>":"<small>終了</small>";
+  let tot=0,ok=0,first=null;
+  G.forEach((g,gi)=>g[1].forEach((x,i)=>{tot++;if(S.c[gi+"_"+i])ok++;else if(!first)first=x}));
+  const p=Math.round(ok/tot*100);
+  $("pct").textContent=p;$("bar").style.width=p+"%";$("cnt").textContent=ok+" / "+tot+" 完了";
+  $("next").innerHTML=first?"次にやること：<b>"+esc(first)+"</b>":"すべて完了です。楽しんできてください。";
+  const sel=R.filter((r,i)=>S.r[i]).map(r=>r[0]);
+  $("homeRides").innerHTML=sel.length?sel.map(n=>"・"+esc(n)).join("<br>"):"まだ選んでいません。「乗り物」タブで選べます。";
+  budget(true);
 }
-function renderReco(){
-  const c = conditions[todayStr()];
-  document.getElementById('recoText').textContent = c ? HOME_RECO[c] : 'コンディションを選ぶと、おすすめが出てきます。';
+function drawChecks(){
+  $("checks").innerHTML=G.map((g,gi)=>"<div class='card'><h3>"+g[0]+"</h3>"+g[1].map((x,i)=>{const k=gi+"_"+i;return "<div class='chk"+(S.c[k]?" on":"")+"' onclick=\"tg('"+k+"')\"><span class='box'>"+(S.c[k]?"✓":"")+"</span><span>"+esc(x)+"</span></div>"}).join("")+"</div>").join("");
 }
-
-/* ---------- week dots ---------- */
-function startOfWeek(d){ const dt=new Date(d); const day=dt.getDay(); dt.setDate(dt.getDate()-day); dt.setHours(0,0,0,0); return dt; }
-function activeDatesInRange(from,to){
-  const set = new Set();
-  logs.forEach(l=>{ if(l.date>=from && l.date<=to && l.type!=='rest') set.add(l.date); });
-  return set;
+function tg(k){S.c[k]=!S.c[k];save();drawChecks();stats()}
+function resetChecks(){if(confirm("すべてのチェックを外しますか？")){S.c={};save();drawChecks();stats()}}
+function drawRides(){
+  $("fbtn").className="btn sm "+(S.f?"on":"line");
+  let h=R.map((r,i)=>S.f&&!S.r[i]?"":"<div class='card'><span class='pill "+r[2]+"'>"+r[1]+"</span><h2 style='margin-top:8px'>"+r[0]+"</h2><p style='margin:0 0 6px'>"+r[3]+"</p><p class='note' style='margin:0 0 12px'>おすすめ：<span style='color:var(--ink)'>"+r[4]+"</span></p><button class='btn sm "+(S.r[i]?"on":"line")+"' onclick='tr("+i+")'>"+(S.r[i]?"✓ 乗りたい":"乗りたい")+"</button></div>").join("");
+  if(!h)h="<div class='card note'>まだ選んでいません。「乗りたい」を押すとここに表示されます。</div>";
+  $("rides").innerHTML=h;
 }
-function renderWeekDots(){
-  const start = startOfWeek(new Date());
-  const dots = document.getElementById('weekDots'); dots.innerHTML='';
-  let activeCount=0;
-  for(let i=0;i<7;i++){
-    const d = new Date(start); d.setDate(start.getDate()+i);
-    const ds = todayStr(d);
-    const has = logs.some(l=>l.date===ds && l.type!=='rest');
-    if(has) activeCount++;
-    const el = document.createElement('div');
-    el.className = 'dot' + (has?' on':'');
-    dots.appendChild(el);
-  }
-  document.getElementById('weekCaption').textContent = `今週 ${activeCount}日活動 / 目標 ${profile.goalFreq}日`;
-  const line = activeCount===0 ? '今日から少しずつ動いていきましょう。'
-    : activeCount>=profile.goalFreq ? `今週はもう目標の${profile.goalFreq}日に到達しています。いいペースです。`
-    : `ここまで${activeCount}日続いてます。いい感じ。`;
-  document.getElementById('oneLiner').textContent = line;
+function tr(i){S.r[i]=!S.r[i];save();drawRides();stats()}
+function toggleF(){S.f=S.f?0:1;save();drawRides()}
+function drawTips(){$("tips").innerHTML=T.map(t=>"<details><summary>"+t[0]+"</summary><p>"+t[1]+"</p></details>").join("")}
+function drawBudget(){
+  $("budget").innerHTML=BC.map((n,i)=>"<div class='brow'><label>"+n+"</label><input type='number' inputmode='numeric' min='0' placeholder='0' value='"+(S.b[i]||"")+"' oninput='bi("+i+",this.value)'><span>円</span></div>").join("");
 }
-
-/* ---------- record sheet ---------- */
-const TYPES = [
-  {key:'run', emoji:'🏃', label:'ランニング'},
-  {key:'walk', emoji:'🚶', label:'ウォーキング'},
-  {key:'home', emoji:'🏋️', label:'自宅トレ'},
-  {key:'stretch', emoji:'🧘', label:'ストレッチ'},
-  {key:'rest', emoji:'💤', label:'休養'}
-];
-let currentType = 'walk';
-function openRecord(){
-  document.getElementById('recordOverlay').classList.add('active');
-  renderTypeChips(); renderRecordFields();
+function bi(i,v){S.b[i]=Math.max(0,parseInt(v)||0);save();budget();stats()}
+function budget(q){
+  const t=BC.reduce((a,_,i)=>a+(S.b[i]||0),0),rem=10000-t;
+  $("hTot").textContent=yen(t);$("hRem").textContent=rem>=0?yen(rem):"超過 "+yen(-rem);
+  $("hRem").className=rem<0?"over":"";
+  $("bTot").textContent=yen(t);$("bRem").textContent=rem>=0?yen(rem):"超過 "+yen(-rem);
+  $("bRem").className=rem<0?"over":"";
+  $("bBar").style.width=Math.min(100,t/100)+"%";
+  $("bMsg").textContent=rem<0?"上限を"+yen(-rem)+"超えています。":"2人分の追加予算の目安は5,000〜10,000円です。";
 }
-function renderTypeChips(){
-  const wrap = document.getElementById('typeChips'); wrap.innerHTML='';
-  TYPES.forEach(t=>{
-    const el = document.createElement('div');
-    el.className='chip'+(currentType===t.key?' selected':'');
-    el.innerHTML = `<span class="emoji">${t.emoji}</span>${t.label}`;
-    el.onclick=()=>{ currentType=t.key; renderTypeChips(); renderRecordFields(); };
-    wrap.appendChild(el);
-  });
+let ei=-1;
+function drawS(){
+  $("sched").innerHTML=S.s.length?S.s.map((s,i)=>"<div class='tl'><div class='tm'>"+esc(s.t)+"</div><div class='tx'>"+esc(s.x)+"</div><div class='row' style='gap:4px'><button class='btn line sm' onclick='mv("+i+",-1)' aria-label='上へ'>▲</button><button class='btn line sm' onclick='mv("+i+",1)' aria-label='下へ'>▼</button><button class='btn line sm' onclick='openS("+i+")'>編集</button></div></div>").join(""):"<p class='note'>予定がありません。「＋ 追加」から入力できます。</p>";
 }
-function renderRecordFields(){
-  const wrap = document.getElementById('recordFields');
-  const partnerOpts = `<select id="f_partner"><option value="">-</option><option>ひとり</option><option>友達</option><option>先輩</option><option>家族</option><option>その他</option></select>`;
-  let html = `<div class="field"><label>日付</label><input type="date" id="f_date" value="${todayStr()}"></div>`;
-  if(currentType==='run'){
-    html += `<div class="field"><label>距離 (km)</label><input type="number" step="0.1" id="f_distance"></div>
-      <div class="field"><label>時間 (分)</label><input type="number" id="f_duration"></div>
-      <div class="field"><label>メモ</label><textarea id="f_memo"></textarea></div>`;
-  } else if(currentType==='walk'){
-    html += `<div class="field"><label>時間 (分)</label><input type="number" id="f_duration"></div>
-      <div class="field"><label>距離 (km・任意)</label><input type="number" step="0.1" id="f_distance"></div>
-      <div class="field"><label>誰と</label>${partnerOpts}</div>
-      <div class="field"><label>メモ</label><textarea id="f_memo"></textarea></div>`;
-  } else if(currentType==='home'){
-    html += `<div class="field"><label>時間 (分)</label><input type="number" id="f_duration"></div>
-      <div class="field"><label>メニュー</label><input type="text" id="f_menu" placeholder="例: スクワット, プランク"></div>
-      <div class="field"><label>メモ</label><textarea id="f_memo"></textarea></div>`;
-  } else if(currentType==='stretch'){
-    html += `<div class="field"><label>時間 (分)</label><input type="number" id="f_duration"></div>
-      <div class="field"><label>メモ</label><textarea id="f_memo"></textarea></div>`;
-  } else {
-    html += `<div class="field"><label>メモ（任意）</label><textarea id="f_memo" placeholder="今日は休む日。それでOK。"></textarea></div>`;
-  }
-  wrap.innerHTML = html;
-}
-function saveLog(){
-  const date = document.getElementById('f_date').value || todayStr();
-  const g = id => document.getElementById(id) ? document.getElementById(id).value : '';
-  const entry = {
-    id: Date.now(), date, type: currentType,
-    duration: g('f_duration') ? Number(g('f_duration')) : null,
-    distance: g('f_distance') ? Number(g('f_distance')) : null,
-    partner: g('f_partner') || null,
-    menu: g('f_menu') || null,
-    memo: g('f_memo') || null
-  };
-  logs.push(entry); saveAll();
-  closeOverlay('recordOverlay');
-  checkBadges();
-  renderAll();
-}
-
-/* ---------- today flow ---------- */
-let todaySel = { time:null, place:null, companion:null };
-const TIME_OPTS = ['10分','20分','30分','45分以上'];
-const PLACE_OPTS = ['外','家'];
-const COMPANION_OPTS = ['ひとり','誰かと'];
-function openTodayFlow(){
-  document.getElementById('todayOverlay').classList.add('active');
-  document.getElementById('todayStep1').style.display='block';
-  document.getElementById('todayStep2').style.display='none';
-  renderChipGroup('timeChips', TIME_OPTS, todaySel.time, v=>{todaySel.time=v;renderChipGroup('timeChips',TIME_OPTS,v,arguments.callee._self);});
-  buildFlowChips();
-}
-function buildFlowChips(){
-  mkChips('timeChips', TIME_OPTS, todaySel.time, v=>{todaySel.time=v; buildFlowChips();});
-  mkChips('placeChips', PLACE_OPTS, todaySel.place, v=>{todaySel.place=v; buildFlowChips();});
-  mkChips('companionChips2', COMPANION_OPTS, todaySel.companion, v=>{todaySel.companion=v; buildFlowChips();});
-}
-function mkChips(id, opts, sel, onPick){
-  const wrap = document.getElementById(id); wrap.innerHTML='';
-  opts.forEach(o=>{
-    const el = document.createElement('div');
-    el.className = 'chip' + (sel===o?' selected':'');
-    el.textContent = o;
-    el.onclick = ()=>onPick(o);
-    wrap.appendChild(el);
-  });
-}
-function renderChipGroup(){} // unused placeholder kept minimal
-
-function buildSuggestions(condition, time, place, companion){
-  const short = time==='10分';
-  const mid = time==='20分';
-  const long = time==='30分' || time==='45分以上';
-  if(condition==='vtired'){
-    return ['今日は休養にする','10分だけストレッチ','5分だけ軽く歩く'];
-  }
-  if(place==='家'){
-    if(short) return ['5分の軽い全身運動','ストレッチ10分','今日は休養にする'];
-    if(mid) return ['10分の家トレメニュー','20分の軽めの家トレ','ストレッチ10分'];
-    return ['20分の家トレメニュー','15分家トレ＋ストレッチ','ウォーキングに切り替えて外に出る'];
-  }
-  // 外
-  if(condition==='tired'){
-    return ['15分ウォーキング','10分ストレッチ','今日は休養にする'];
-  }
-  if(short) return ['10分ウォーキング','軽いストレッチ','今日は休養にする'];
-  if(mid) return condition==='genki' ? ['1〜2kmランニング','20分ウォーキング','10分ランニング＋10分ウォーキング'] : ['20分ウォーキング','1kmランニング','10分ウォーキング＋ストレッチ'];
-  // long
-  return condition==='genki' ? ['2kmランニング','45〜60分ウォーキング','15分ランニング＋15分ウォーキング'] : ['30〜45分ウォーキング','1〜2kmランニング','20分ウォーキング＋ストレッチ'];
-}
-function showSuggestions(){
-  const c = conditions[todayStr()] || 'normal';
-  const list = buildSuggestions(c, todaySel.time||'20分', todaySel.place||'外', todaySel.companion||'ひとり');
-  document.getElementById('todayStep1').style.display='none';
-  const s2 = document.getElementById('todayStep2');
-  s2.style.display='block';
-  s2.innerHTML = '<h3 style="font-size:15px;color:var(--sub);margin-top:0;">今日のおすすめTOP3</h3>' +
-    list.map((t,i)=>`<div class="suggestion"><div class="rank">${i+1}</div><div class="txt">${t}</div><button class="small-btn" onclick="pickSuggestion('${t.replace(/'/g,"")}')">選ぶ</button></div>`).join('') +
-    '<button class="btn-ghost" style="width:100%;margin-top:6px;" onclick="closeOverlay(\'todayOverlay\')">閉じる</button>';
-}
-function pickSuggestion(text){
-  closeOverlay('todayOverlay');
-  openRecord();
-  if(text.includes('休養')) currentType='rest';
-  else if(text.includes('ラン')) currentType='run';
-  else if(text.includes('スト')) currentType='stretch';
-  else if(text.includes('家トレ')) currentType='home';
-  else currentType='walk';
-  renderTypeChips(); renderRecordFields();
-  const memo = document.getElementById('f_memo'); if(memo) memo.value = text;
-}
-
-/* ---------- calendar ---------- */
-let calMonth = new Date(); calMonth.setDate(1);
-const TYPE_ICON = {run:'🏃',walk:'🚶',home:'🏋️',stretch:'🧘',rest:'💤'};
-function changeMonth(delta){ calMonth.setMonth(calMonth.getMonth()+delta); renderCalendar(); }
-function renderCalendar(){
-  document.getElementById('monthLabel').textContent = `${calMonth.getFullYear()}年${calMonth.getMonth()+1}月`;
-  const grid = document.getElementById('calGrid'); grid.innerHTML='';
-  ['日','月','火','水','木','金','土'].forEach(d=>{ const el=document.createElement('div'); el.className='dow'; el.textContent=d; grid.appendChild(el); });
-  const first = new Date(calMonth.getFullYear(), calMonth.getMonth(), 1);
-  const startDay = first.getDay();
-  const daysInMonth = new Date(calMonth.getFullYear(), calMonth.getMonth()+1, 0).getDate();
-  for(let i=0;i<startDay;i++){ grid.appendChild(document.createElement('div')); }
-  let activeDays=0, longest=0, running=0;
-  const todayS = todayStr();
-  for(let d=1; d<=daysInMonth; d++){
-    const dt = new Date(calMonth.getFullYear(), calMonth.getMonth(), d);
-    const ds = todayStr(dt);
-    const dayLogs = logs.filter(l=>l.date===ds);
-    const cell = document.createElement('div');
-    cell.className = 'cal-cell' + (ds===todayS?' today':'');
-    const icons = [...new Set(dayLogs.map(l=>TYPE_ICON[l.type]))].slice(0,2).join('');
-    cell.innerHTML = `<span class="num">${d}</span><span class="ic">${icons}</span>`;
-    grid.appendChild(cell);
-    const hasActive = dayLogs.some(l=>l.type!=='rest');
-    if(hasActive){ activeDays++; running++; longest=Math.max(longest,running); } else if(dayLogs.length===0 && ds<todayS){ running=0; }
-  }
-  document.getElementById('monthDays').textContent = activeDays;
-  document.getElementById('monthBest').textContent = longest + '日';
-}
-
-/* ---------- report ---------- */
-function fmtDate(d){ return todayStr(d); }
-function weekRange(offsetWeeks){
-  const start = startOfWeek(new Date());
-  start.setDate(start.getDate() + offsetWeeks*7);
-  const end = new Date(start); end.setDate(start.getDate()+6);
-  return [fmtDate(start), fmtDate(end)];
-}
-function renderReport(){
-  const [ws, we] = weekRange(0);
-  const thisWeekLogs = logs.filter(l=>l.date>=ws && l.date<=we && l.type!=='rest');
-  const days = new Set(thisWeekLogs.map(l=>l.date)).size;
-  const minutes = thisWeekLogs.reduce((s,l)=>s+(l.duration||0),0);
-  const runCount = thisWeekLogs.filter(l=>l.type==='run').length;
-  const walkCount = thisWeekLogs.filter(l=>l.type==='walk').length;
-  document.getElementById('repDays').textContent = days;
-  document.getElementById('repMinutes').textContent = minutes+'分';
-  document.getElementById('repRun').textContent = runCount;
-  document.getElementById('repWalk').textContent = walkCount;
-
-  const [pws, pwe] = weekRange(-1);
-  const prevLogs = logs.filter(l=>l.date>=pws && l.date<=pwe && l.type!=='rest');
-  const prevMinutes = prevLogs.reduce((s,l)=>s+(l.duration||0),0);
-  const diff = minutes - prevMinutes;
-  const typesUsed = new Set(thisWeekLogs.map(l=>l.type)).size;
-  let compare = '';
-  if(diff > 0) compare = `先週より${diff}分多く身体を動かしました。`;
-  else if(days===0) compare = 'これから今週の記録が増えていきます。';
-  else compare = '先週と近いペースで活動できています。';
-  if(typesUsed>=2) compare += ` 今週は${typesUsed}種類の運動をしました。`;
-  document.getElementById('repCompare').textContent = compare;
-
-  const barsWrap = document.getElementById('weekBars'); barsWrap.innerHTML='';
-  const weekMinutes = [];
-  for(let i=-3;i<=0;i++){
-    const [s,e] = weekRange(i);
-    const m = logs.filter(l=>l.date>=s && l.date<=e && l.type!=='rest').reduce((sum,l)=>sum+(l.duration||0),0);
-    weekMinutes.push(m);
-  }
-  const max = Math.max(...weekMinutes, 1);
-  weekMinutes.forEach((m,i)=>{
-    const wrap = document.createElement('div'); wrap.className='bar-wrap';
-    wrap.innerHTML = `<div class="bar" style="height:${Math.max(4,(m/max)*100)}%"></div><div class="bar-lbl">${i===3?'今週':(3-i)+'週前'}</div>`;
-    barsWrap.appendChild(wrap);
-  });
-}
-
-/* ---------- badges ---------- */
-const BADGE_DEFS = [
-  {id:'first_run', icon:'🏃', label:'初ランニング', test:()=>logs.some(l=>l.type==='run')},
-  {id:'act3', icon:'🔥', label:'3回活動', test:()=>logs.filter(l=>l.type!=='rest').length>=3},
-  {id:'act7', icon:'⭐', label:'7回活動', test:()=>logs.filter(l=>l.type!=='rest').length>=7},
-  {id:'act10', icon:'🏅', label:'10回活動', test:()=>logs.filter(l=>l.type!=='rest').length>=10},
-  {id:'walk30', icon:'🚶', label:'30分歩いた', test:()=>logs.some(l=>l.type==='walk' && l.duration>=30)},
-  {id:'run2k', icon:'💨', label:'2km走った', test:()=>logs.some(l=>l.type==='run' && l.distance>=2)},
-  {id:'variety3', icon:'🎲', label:'3種類経験', test:()=>new Set(logs.map(l=>l.type)).size>=3},
-];
-function checkBadges(){ /* recomputed on render, no separate storage needed */ }
-function renderBadges(){
-  const grid = document.getElementById('badgeGrid'); grid.innerHTML='';
-  BADGE_DEFS.forEach(b=>{
-    const ok = b.test();
-    const el = document.createElement('div');
-    el.className = 'badge' + (ok?'':' locked');
-    el.innerHTML = `<span class="ic">${b.icon}</span>${b.label}`;
-    grid.appendChild(el);
-  });
-}
-
-/* ---------- settings ---------- */
-function renderSettings(){
-  document.getElementById('goalFreq').value = profile.goalFreq;
-  document.getElementById('goalDuration').value = profile.goalDuration;
-  document.getElementById('notifyToggle').classList.toggle('on', !!profile.notify);
-  const barsWrap = document.getElementById('weightBars'); barsWrap.innerHTML='';
-  const recent = weights.slice(-8);
-  if(recent.length){
-    const max = Math.max(...recent.map(w=>w.weight));
-    const min = Math.min(...recent.map(w=>w.weight));
-    const range = Math.max(max-min, 1);
-    recent.forEach(w=>{
-      const wrap = document.createElement('div'); wrap.className='bar-wrap';
-      const h = 20 + ((w.weight-min)/range)*80;
-      wrap.innerHTML = `<div class="bar" style="height:${h}%"></div><div class="bar-lbl">${w.date.slice(5)}</div>`;
-      barsWrap.appendChild(wrap);
-    });
-  } else {
-    barsWrap.innerHTML = '<div class="oneliner">記録するとここにグラフが表示されます。</div>';
-  }
-}
-function saveGoals(){
-  profile.goalFreq = Number(document.getElementById('goalFreq').value)||4;
-  profile.goalDuration = Number(document.getElementById('goalDuration').value)||20;
-  saveAll(); renderWeekDots();
-}
-function toggleNotify(){
-  profile.notify = !profile.notify; saveAll(); renderSettings();
-}
-function saveWeight(){
-  const v = Number(document.getElementById('weightInput').value);
-  if(!v) return;
-  weights.push({date: todayStr(), weight: v});
-  saveAll();
-  document.getElementById('weightInput').value='';
-  renderSettings();
-}
-
-/* ---------- nav & overlay ---------- */
-function showTab(name){
-  document.querySelectorAll('section.screen').forEach(s=>s.classList.remove('active'));
-  document.getElementById('screen-'+name).classList.add('active');
-  document.querySelectorAll('nav.tabbar button').forEach(b=>b.classList.remove('active'));
-  event.currentTarget.classList.add('active');
-  const titles = {home:'今日', calendar:'カレンダー', report:'レポート', settings:'設定'};
-  document.getElementById('pageTitle').textContent = titles[name];
-  if(name==='calendar') renderCalendar();
-  if(name==='report') renderReport();
-  if(name==='settings') renderSettings();
-}
-function closeOverlay(id){ document.getElementById(id).classList.remove('active'); }
-
-function renderAll(){
-  renderConditionChips(); renderReco(); renderWeekDots();
-  renderCalendar(); renderReport(); renderBadges(); renderSettings();
-}
-renderAll();
-
-if('serviceWorker' in navigator){
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(()=>{});
-  });
-}
+function mv(i,d){const j=i+d;if(j<0||j>=S.s.length)return;[S.s[i],S.s[j]]=[S.s[j],S.s[i]];save();drawS()}
+function openS(i){ei=i;$("sTitle").textContent=i<0?"予定を追加":"予定を編集";$("sTime").value=i<0?"":S.s[i].t;$("sText").value=i<0?"":S.s[i].x;$("sDel").style.display=i<0?"none":"";$("sheet").classList.add("show")}
+function closeS(){$("sheet").classList.remove("show")}
+function saveS(){const t=$("sTime").value.trim(),x=$("sText").value.trim();if(!t&&!x){closeS();return}
+  const o={t:t,x:x};if(ei<0)S.s.push(o);else S.s[ei]=o;save();drawS();closeS()}
+function delS(){if(confirm("この予定を削除しますか？")){S.s.splice(ei,1);save();drawS();closeS()}}
+function resetS(){if(confirm("スケジュールを初期の仮予定に戻しますか？")){S.s=SD.map(a=>({t:a[0],x:a[1]}));save();drawS()}}
+$("sheet").addEventListener("click",e=>{if(e.target.id=="sheet")closeS()});
+drawChecks();drawRides();drawTips();drawBudget();drawS();stats();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)stats()});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
