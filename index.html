@@ -102,7 +102,7 @@ nav button.on{color:var(--gold)}
   <div class="card">
     <h2>予算ひとめで</h2>
     <div class="tot"><span>使う予定</span><b id="hTot">0円</b></div>
-    <div class="tot"><span>残り（上限10,000円）</span><b id="hRem">10,000円</b></div>
+    <div class="tot"><span>残り（上限<b class='limt'></b>）</span><b id="hRem">10,000円</b></div>
   </div>
   <div class="card note">iPhoneのSafariで共有ボタン →「ホーム画面に追加」で、アプリのように使えます。入力内容はこの端末に保存されます。</div>
 </section>
@@ -125,11 +125,12 @@ nav button.on{color:var(--gold)}
 <section class="sec" id="t4">
   <div class="card">
     <h2>当日の予算</h2>
+    <div class="brow" style="padding-bottom:10px;border-bottom:1px solid var(--line)"><label style="color:var(--blue)">予算上限</label><input type="number" inputmode="numeric" min="0" id="limIn" oninput="li(this.value)"><span>円</span></div>
     <div id="budget"></div>
     <div class="tot" style="border-top:1px solid var(--line)"><span>合計</span><b id="bTot">0円</b></div>
-    <div class="tot"><span>残り（上限10,000円）</span><b id="bRem">10,000円</b></div>
+    <div class="tot"><span>残り（上限<b class='limt'></b>）</span><b id="bRem">10,000円</b></div>
     <div class="bar"><i id="bBar"></i></div>
-    <p class="note" id="bMsg" style="margin:8px 0 0">2人分の追加予算の目安は5,000〜10,000円です。</p>
+    <p class="note" id="bMsg" style="margin:8px 0 0">上限は自由に変更できます。</p>
   </div>
   <div class="card">
     <div class="row sp"><h2 style="margin:0">当日のスケジュール</h2><button class="btn gold sm" onclick="openS(-1)">＋ 追加</button></div>
@@ -163,7 +164,7 @@ nav button.on{color:var(--gold)}
 const EVENT=new Date(2026,11,12);
 const G=[
 ["まずやること",["2人分のチケットを購入する","2人とも公式アプリをインストールする","MyDisneyアカウントにログインする","チケットがアプリに表示されるか確認する","2人でアプリのグループ作成・共有方法を確認する","当日の交通手段を決める","集合時間を決める"]],
-["事前準備",["乗りたいアトラクションを決める","DPA（ディズニー・プレミアアクセス）を使うか決める","追加予算を決める（2人で5,000〜10,000円）","食べたいものを調べる","ショー・パレードの予定を確認する","当日の服装を決める","防寒対策を準備する"]],
+["事前準備",["乗りたいアトラクションを決める","DPA（ディズニー・プレミアアクセス）を使うか決める","追加予算を決める（当日タブで上限を設定）","食べたいものを調べる","ショー・パレードの予定を確認する","当日の服装を決める","防寒対策を準備する"]],
 ["前日まで",["アプリで休止施設・運営情報を確認する","モバイルバッテリーを充電する","スマホの容量・充電を確認する","荷物を準備する","チケットを再確認する","当日の出発時間を確認する"]],
 ["当日",["チケットを表示できる状態にする","開園前に到着する","入園後に待ち時間を確認する","必要に応じてDPAを購入する","お土産を買う","夜の景色・ショーを楽しむ"]]];
 const R=[
@@ -189,7 +190,7 @@ const T=[
 const SD=[["開園前","到着・入園待ち"],["9:00","入園・アプリ確認"],["午前","人気アトラクション優先"],["昼","昼食・休憩"],["午後","ゲーム系・冒険系アトラクション"],["夕方","写真・食べ歩き・休憩"],["夜","ショー・夜景"],["21:00","閉園"]];
 const BC=["DPA","食べ歩き","飲み物","お土産","その他"];
 const K="dsCountdown_v1";
-let S={c:{},r:{},b:{},s:SD.map(a=>({t:a[0],x:a[1]})),f:0};
+let S={lim:10000,c:{},r:{},b:{},s:SD.map(a=>({t:a[0],x:a[1]})),f:0};
 try{const d=JSON.parse(localStorage.getItem(K));if(d)S=Object.assign(S,d)}catch(e){}
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
@@ -226,15 +227,17 @@ function drawTips(){$("tips").innerHTML=T.map(t=>"<details><summary>"+t[0]+"</su
 function drawBudget(){
   $("budget").innerHTML=BC.map((n,i)=>"<div class='brow'><label>"+n+"</label><input type='number' inputmode='numeric' min='0' placeholder='0' value='"+(S.b[i]||"")+"' oninput='bi("+i+",this.value)'><span>円</span></div>").join("");
 }
+function li(v){S.lim=Math.max(0,parseInt(v)||0);save();budget();stats()}
 function bi(i,v){S.b[i]=Math.max(0,parseInt(v)||0);save();budget();stats()}
 function budget(q){
-  const t=BC.reduce((a,_,i)=>a+(S.b[i]||0),0),rem=10000-t;
+  const L=S.lim,t=BC.reduce((a,_,i)=>a+(S.b[i]||0),0),rem=L-t;
+  document.querySelectorAll(".limt").forEach(e=>e.textContent=yen(L));
   $("hTot").textContent=yen(t);$("hRem").textContent=rem>=0?yen(rem):"超過 "+yen(-rem);
   $("hRem").className=rem<0?"over":"";
   $("bTot").textContent=yen(t);$("bRem").textContent=rem>=0?yen(rem):"超過 "+yen(-rem);
   $("bRem").className=rem<0?"over":"";
-  $("bBar").style.width=Math.min(100,t/100)+"%";
-  $("bMsg").textContent=rem<0?"上限を"+yen(-rem)+"超えています。":"2人分の追加予算の目安は5,000〜10,000円です。";
+  $("bBar").style.width=(L>0?Math.min(100,t/L*100):(t>0?100:0))+"%";
+  $("bMsg").textContent=rem<0?"上限を"+yen(-rem)+"超えています。":"上限は自由に変更できます。";
 }
 let ei=-1;
 function drawS(){
@@ -248,7 +251,7 @@ function saveS(){const t=$("sTime").value.trim(),x=$("sText").value.trim();if(!t
 function delS(){if(confirm("この予定を削除しますか？")){S.s.splice(ei,1);save();drawS();closeS()}}
 function resetS(){if(confirm("スケジュールを初期の仮予定に戻しますか？")){S.s=SD.map(a=>({t:a[0],x:a[1]}));save();drawS()}}
 $("sheet").addEventListener("click",e=>{if(e.target.id=="sheet")closeS()});
-drawChecks();drawRides();drawTips();drawBudget();drawS();stats();
+$("limIn").value=S.lim;drawChecks();drawRides();drawTips();drawBudget();drawS();stats();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)stats()});
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
